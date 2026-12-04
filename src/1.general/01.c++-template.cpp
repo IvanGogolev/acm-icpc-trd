@@ -1,3 +1,5 @@
+// Title: Full C++17 template
+
 #pragma GCC optimize("O3,unroll-loops")
 #define _CRT_SECURE_NO_WARNINGS
 #define ln '\n'
@@ -23,33 +25,7 @@
 #define mp make_pair
 #define ins insert
 #define sz(x) (int)x.size()
-#include <string>
-#include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <deque>
-#include <queue>
-#include <stack>
-#include <bitset>
-#include <algorithm>
-#include <sstream>
-#include <iostream>
-#include <iomanip>
-#include <cstdio>
-#include <cstdlib>
-#include <ctime>
-#include <cstring>
-#include <cmath>
-#include <cstdarg>
-#include <cassert>
-#include <ctime>
-#include <tuple>
-#include <unordered_set>
-#include <unordered_map>
-#include <random>
-#include <chrono>
-#include <complex>
+#include <bits/stdc++.h>
 using namespace std;
 #ifdef _DEBUG
 #define LOCAL
@@ -76,26 +52,35 @@ ostream& operator<<(ostream& os, pair<A, B> p) {
     return os;
 }
 template<typename T>
-ostream& operator<<(ostream& os, vector<T> v) {
+ostream& operator<<(ostream& os, const vector<T> &v) {
     fi(0, sz(v) - 1) {
         os << v[i] << " ";
     }
     return os;
 }
 template<typename T>
-ostream& operator<<(ostream& os, set<T> t) {
+ostream& operator<<(ostream& os, const set<T> &t) {
     for (auto z : t) {
         os << z << " ";
     }
     return os;
 }
 template<typename T1, typename T2>
-ostream& operator<<(ostream& os, map<T1, T2> t) {
-    cerr << endl;
+ostream& operator<<(ostream& os, const map<T1, T2> &t) {
+    os << ln;
     for (auto z : t) {
         os << "\t" << z.first << " -> " << z.second << endl;
     }
     return os;
+}
+double START_TIME = (double)clock();
+
+void exit() {
+#ifdef LOCAL
+    double seconds = (clock() - START_TIME) / CLOCKS_PER_SEC;
+        cerr << "TIME: " << fixed << setprecision(5) << seconds << ln;
+#endif
+    exit(0);
 }
 #ifdef LOCAL
 #define dbg(x) {cerr << __LINE__ << "\t" << #x << ": " << (x) << endl;}
@@ -103,15 +88,14 @@ ostream& operator<<(ostream& os, map<T1, T2> t) {
 #define dbg(x) {}
 #endif
 #ifdef LOCAL
-#define ass(x) if (!(x)) { cerr << __LINE__ << "\tassertion failed: " << #x << endl, abort(); }
+#define ass(x) do { if (!(x)) { dbg(#x); abort(); } } while (0)
 #else
 #define ass(x) assert(x)
 #endif
 void solve() {
 
 }
-int main()
-{
+int main() {
     ios::sync_with_stdio(0);
     cin.tie(0);
     cout.tie(0);
@@ -120,5 +104,7 @@ int main()
         freopen("input.txt", "r", stdin);
         freopen("output.txt", "w", stdout);
     #endif
-    solve();        
+    solve();
+    exit();
+    return 0;
 }

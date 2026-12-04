@@ -1,92 +1,38 @@
-int next(int l,int r){
-	
-	return l + rnd()%(r - l + 1);
-}
-const int MAX = 1e7;
+// Title: Persistent implicit treap
+// Task: Keep old versions of a sequence while editing a new one. Each root represents one version. seg_copy(root,from,to,k) copies k consecutive values from the original version into the destination, even if the ranges overlap. Positions start at zero. Save the returned root to keep the edit.
+// Time: Expected O(log n) time and new nodes per operation
 
-int siz = 1;
-vi Left(MAX,-1),Right(MAX,-1),Siz(MAX,0),Val(MAX,0);
-
-void upd(int v){
-	if(v == -1)return;
-	Siz[v] = 1;
-	if(Left[v] != -1)Siz[v] += Siz[Left[v]];
-	if(Right[v] != -1)Siz[v] += Siz[Right[v]];
-}
-
-bool INIT;
-int cop(int v){
-	if(INIT)return v;
-	int x = siz;
-	siz++;
-	Val[x] = Val[v];
-	Left[x] = Left[v];
-	Right[x] =  Right[v];
-	Siz[x] = Siz[v];
-	return x;
-}
-
-int merg(int L,int R){
-	if(L == -1)return R;
-	if(R == -1)return L;
-	
-	if(next( 1, (Siz[L] + Siz[R])*100 ) <= Siz[L] * 100){
-		L = cop(L);
-		Right[L] = merg(Right[L], R);
-		upd(L);
-		return L;
-	}else{
-		R = cop(R);
-		Left[R] = merg(L,Left[R]);
-		upd(R);
-		return R;
-	}
-}
-pair<int,int > split(int v,int k){
-	if(Siz[v] <= k){
-		return mp(v,-1);
-	}
-	if(k == 0){
-		return mp(-1,v);
-	}
-	v = cop(v);
-	int siz = 0;
-	if(Left[v] != -1)siz = Siz[Left[v]];
-	if(siz >= k){
-		auto t = split(Left[v],k);
-		Left[v] = t.second;
-		upd(v);
-		return mp(t.first,v);
-	}else{
-		auto t = split(Right[v], k - siz - 1);
-		Right[v] = t.first;
-		upd(v);
-		return mp(v,t.second);
-	}
-
-}
-
-int root = -1;
-void seg_copy(int i,int j,int k){
-	auto t = split(root,j - 1);
-	auto g = split(root,i - 1);
-	auto h = split(g.second,k);
-	auto f = split(t.second,k);
-	root = merg(t.first,merg(h.first,f.second));	
-}
-
-int n,m;
-vi cnt,from,to;
-vi res;
-
-void solve() {
-	INIT = true;
-	fi(1, n){
-		int v = siz++;
-		upd(v);
-		Val[v] = i;
-		
-		root = merg(root,v);
-	}
-	INIT = false;
-}
+struct PersistentTreap {
+    struct Node { int val, l, r, size; };
+    vector<Node> t{{0, 0, 0, 0}}; // Index 0 is the empty tree.
+    int node(int val) { t.pb({val, 0, 0, 1}); return sz(t) - 1; }
+    int copy(int v) { Node a = t[v]; t.pb(a); return sz(t) - 1; }
+    void upd(int v) { t[v].size = 1 + t[t[v].l].size + t[t[v].r].size; }
+    int merge(int l, int r) {
+        if (!l || !r) return l ? l : r;
+        int a = t[l].size, b = t[r].size;
+        if (uniform_int_distribution<int>(1, a + b)(rnd) <= a) {
+            l = copy(l); t[l].r = merge(t[l].r, r); upd(l); return l;
+        }
+        r = copy(r); t[r].l = merge(l, t[r].l); upd(r); return r;
+    }
+    pii split(int v, int k) { // First k elements, then the rest.
+        if (!k) return {0, v};
+        if (k == t[v].size) return {v, 0};
+        v = copy(v);
+        int left = t[t[v].l].size;
+        if (k <= left) {
+            auto [a, b] = split(t[v].l, k);
+            t[v].l = b; upd(v); return {a, v};
+        }
+        auto [a, b] = split(t[v].r, k - left - 1);
+        t[v].r = a; upd(v); return {v, b};
+    }
+    int seg_copy(int root, int from, int to, int k) {
+        auto src = split(root, from);
+        auto part = split(src.second, k);
+        auto dst = split(root, to);
+        auto tail = split(dst.second, k);
+        return merge(dst.first, merge(part.first, tail.second));
+    }
+};

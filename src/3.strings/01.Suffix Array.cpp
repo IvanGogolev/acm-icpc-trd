@@ -1,110 +1,50 @@
-struct Suff_arr{
-  char LW = 3;
-  int A = 256;
-  string s0;
-  string s1;
-  vi arr;
-  vi cost;
-  vi rcost;
-  vector<vector<pair<pair<int,int>,int > > > e1;
-  vector<vector<pair<pair<int,int>,int > > > e2;
-  vector<pair<pair<int,int>,int > > t;
-  void Sort(vector<pair<pair<int,int>,int > >& t){
-    fi(0,sz(t) - 1){
-      e1[t[i].first.second].pb(t[i]);
+// Title: Suffix array and LCP
+// Task: Sort all nonempty suffixes of a string alphabetically and store their starting indices in arr. For "aba" the order is [2,0,1], spelling "a", "aba", "ba". init_lcp() records how many leading characters each neighboring pair shares, which helps find repeated substrings.
+// Time: O(n log n) construction, O(n) LCP
+
+struct Suff_arr {
+    string s;
+    vi arr, LCP;
+    void init(string text) {
+        s = move(text);
+        int n = sz(s) + 1;
+        vi cls(n), cnt(max(n, 257)), tmp(n);
+        arr.resize(n);
+        fi(0, n - 2) cls[i] = 1 + (unsigned char)s[i];
+        fx(cls) cnt[x]++;
+        fi(1, sz(cnt) - 1) cnt[i] += cnt[i - 1];
+        fdi(n - 1, 0) arr[--cnt[cls[i]]] = i;
+        for (int len = 1; len < n; len *= 2) {
+            fi(0, n - 1) tmp[i] = (arr[i] - len + n) % n;
+            fill(All(cnt), 0);
+            fx(cls) cnt[x]++;
+            fi(1, sz(cnt) - 1) cnt[i] += cnt[i - 1];
+            fdi(n - 1, 0) arr[--cnt[cls[tmp[i]]]] = tmp[i];
+            tmp[arr[0]] = 0;
+            fi(1, n - 1) {
+                int u = arr[i - 1], v = arr[i];
+                bool diff = cls[u] != cls[v] ||
+                    cls[(u + len) % n] != cls[(v + len) % n];
+                tmp[v] = tmp[u] + diff;
+            }
+            cls.swap(tmp);
+        }
+        arr.erase(arr.begin()); // Drop the sentinel suffix.
+        LCP.clear();
     }
-    fi(0,sz(e1) - 1){
-      fx(e1[i]){
-        e2[x.first.first].pb(x);
-      }
-      e1[i].clear();
+    // LCP[i] compares arr[i] with arr[i+1]; the last value is zero.
+    void init_lcp() {
+        int n = sz(s), k = 0;
+        vi rank(n);
+        LCP.assign(n, 0);
+        fi(0, n - 1) rank[arr[i]] = i;
+        fi(0, n - 1) {
+            int r = rank[i];
+            if (r == n - 1) { k = 0; continue; }
+            int j = arr[r + 1];
+            while (max(i, j) + k < n && s[i + k] == s[j + k]) k++;
+            LCP[r] = k;
+            if (k) k--;
+        }
     }
-    t.clear();
-    fi(0,sz(e2) - 1){
-      fx(e2[i]){
-        t.pb(x);
-      }
-      e2[i].clear();
-    }
-    
-  }
-  void init(string s){
-    s0 = s;
-    s1 = s;
-    s1 += LW;
-    fi(0,sz(s0) - 1){
-      if( (sz(s1) & (sz(s1) - 1)) == 0)break;
-      s1 += s0[i];
-    }
-    vvi e(A + 1);
-    fi(0,sz(s1) -1){
-      e[s1[i]].pb(i);
-    }  
-    fi(0,A){
-      fx(e[i]){
-        arr.pb(x);
-      }
-    }
-    cost = vi(sz(arr));
-    rcost = vi(sz(arr));
-    fi(1,sz(arr) - 1){
-      cost[i] = cost[i-1];
-      if(s1[arr[i]] != s1[arr[i-1]]){
-        cost[i]++;
-      }
-    }  
-    int SIZ = 2;
-    e1.resize(sz(arr));
-    e2.resize(sz(arr));
-    while(SIZ <= sz(arr)){
-      fi(0,sz(arr) - 1){
-        rcost[arr[i]] = cost[i];
-      }  
-      t.clear();
-      fi(0,sz(arr) - 1){
-        t.pb( mp( mp(rcost[arr[i]], rcost[ (arr[i] + SIZ / 2)%sz(arr)]), arr[i]) );
-      }
-      Sort(t);
-      cost[0] = 0;
-      arr[0] = t[0].second;
-      fi(1,sz(arr) - 1){
-        arr[i] = t[i].second;
-        cost[i] = cost[i- 1];
-        if(t[i].first != t[i - 1].first)cost[i]++;
-      }
-      SIZ *= 2;
-    }
-    
-    vi arr2;
-    fx(arr){
-      if(x < sz(s0)){
-        arr2.pb(x);
-      }
-    }
-    arr = arr2;
-  }
-  vi LCP;
-  void init_lcp(){
-    vi rarr(sz(arr));
-    fi(0,sz(arr) - 1){
-      rarr[arr[i]] = i;
-    }
-    LCP = vi(sz(arr));
-    int len = 0;
-    fi(0,sz(arr) - 1){
-      if(rarr[i] == sz(arr) - 1){
-        len = 0;
-        continue;
-      }
-      len = max(0,len - 1);
-      int x = i;
-      int y = arr[rarr[i] + 1];
-      while(x + len < sz(s0) && y + len < sz(s0) && s0[x + len] == s0[y + len]){
-        len++;
-      }
-      LCP[rarr[i]] = len;
-      
-    }
-    
-  }
 };

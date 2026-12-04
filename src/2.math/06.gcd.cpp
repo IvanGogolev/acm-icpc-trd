@@ -1,24 +1,23 @@
-int gcd(int a, int b, int& x, int& y) {
-    if (b == 0) {
-        x = 1;
-        y = 0;
+// Title: Extended Euclid
+// Task: Find integers x and y such that a*x+b*y equals gcd(a,b). This also solves equations with a specified right-hand side c. For example, 6x+10y=8 has a solution because 2 divides 8. The wrapper accepts signed coefficients and returns one integer pair if possible.
+// Time: O(log(max(abs(a),abs(b))+2))
+
+ll egcd(ll a, ll b, ll &x, ll &y) {
+    if (!b) {
+        x = 1; y = 0;
         return a;
     }
-    int x1, y1;
-    int d = gcd(b, a % b, x1, y1);
-    x = y1;
-    y = x1 - y1 * (a / b);
-    return d;
+    ll u, v, g = egcd(b, a % b, u, v);
+    x = v;
+    y = u - a / b * v;
+    return g;
 }
-bool find_any_solution(int a, int b, int c, int &x0, int &y0, int &g) {
-    g = gcd(abs(a), abs(b), x0, y0);
-    if (c % g) {
-        return false;
-    }
-
-    x0 *= c / g;
-    y0 *= c / g;
-    if (a < 0) x0 = -x0;
-    if (b < 0) y0 = -y0;
+bool find_any_solution(ll a, ll b, ll c, ll &x, ll &y, ll &g) {
+    g = egcd(abs(a), abs(b), x, y);
+    if (!g) { x = y = 0; return c == 0; }
+    if (c % g) return false;
+    x *= c / g; y *= c / g;
+    if (a < 0) x = -x;
+    if (b < 0) y = -y;
     return true;
 }

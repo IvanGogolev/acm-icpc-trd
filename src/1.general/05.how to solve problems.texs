@@ -1,0 +1,35 @@
+% Title: Problem-solving checklist
+% Task: When the team is stuck, work through the list one approach at a time.
+
+\begin{enumerate}
+    \item Formulate the problem mathematically.
+    \item Introduce parameters.
+    \item Apply the relevant theory.
+    \item Ways to find a solution:
+    \begin{enumerate}
+        \item Fix a parameter.
+        \item Examine special and extreme cases.
+        \item Examine the properties of the objects and the relationships between them.
+        \item Examine the answer and its properties.
+        \item Simplify the problem.
+        \item Split the problem into cases.
+        \item Change how the problem is represented.
+        \item Reduce the problem to a known or simpler one.
+        \item Look for a pattern.
+        \item Form a conjecture.
+        \item Look for monotonicity.
+        \item Work backwards.
+        \item Examine a local change to a solution.
+        \item Consider an extremal object.
+        \item Use randomization.
+        \item Generalize the problem.
+        \item Make an assumption.
+        \item Find an invariant.
+        \item Use induction.
+        \item Simulate the process.
+        \item Count the same quantity in two ways.
+        \item Apply the pigeonhole principle.
+        \item Use symmetry.
+        \item Reduce a known problem to this one.
+    \end{enumerate}
+\end{enumerate}

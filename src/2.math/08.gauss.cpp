@@ -1,66 +1,59 @@
-const double EPS = 1e-9;
-const int INF = 2; // it doesn't actually have to be infinity or a big number
+// Title: Gaussian elimination
+// Task: Solve n simultaneous linear equations in m unknowns, n > 0. Each input row contains the coefficients followed by the right-hand side. Return 0 for no solution, 1 for a unique solution and 2 for multiple solutions. When solvable, ans holds one solution. The bitset version works modulo 2.
+// Time: O(n m min(n,m)) over the reals
 
-int gauss (vector < vector<double> > a, vector<double> & ans) {
-    int n = (int) a.size();
-    int m = (int) a[0].size() - 1;
-
-    vector<int> where (m, -1);
-    for (int col=0, row=0; col<m && row<n; ++col) {
+int gauss(vector<vd> a, vd &ans) {
+    const ld eps = 1e-9L;
+    int n = sz(a), m = sz(a[0]) - 1, row = 0;
+    vi where(m, -1);
+    fi(0, m - 1) {
+        if (row == n) break;
         int sel = row;
-        for (int i=row; i<n; ++i)
-            if (abs (a[i][col]) > abs (a[sel][col]))
-                sel = i;
-        if (abs (a[sel][col]) < EPS)
-            continue;
-        for (int i=col; i<=m; ++i)
-            swap (a[sel][i], a[row][i]);
-        where[col] = row;
-
-        for (int i=0; i<n; ++i)
-            if (i != row) {
-                double c = a[i][col] / a[row][col];
-                for (int j=col; j<=m; ++j)
-                    a[i][j] -= a[row][j] * c;
+        fj(row + 1, n - 1) {
+            if (abs(a[j][i]) > abs(a[sel][i])) sel = j;
+        }
+        if (abs(a[sel][i]) < eps) continue;
+        swap(a[sel], a[row]);
+        where[i] = row;
+        fj(0, n - 1) {
+            if (j != row) {
+                ld c = a[j][i] / a[row][i];
+                fo(i, m) a[j][o] -= a[row][o] * c;
             }
-        ++row;
+        }
+        row++;
     }
-
-    ans.assign (m, 0);
-    for (int i=0; i<m; ++i)
-        if (where[i] != -1)
-            ans[i] = a[where[i]][m] / a[where[i]][i];
-    for (int i=0; i<n; ++i) {
-        double sum = 0;
-        for (int j=0; j<m; ++j)
-            sum += ans[j] * a[i][j];
-        if (abs (sum - a[i][m]) > EPS)
-            return 0;
+    ans.assign(m, 0);
+    fi(0, m - 1) {
+        if (where[i] != -1) ans[i] = a[where[i]][m] / a[where[i]][i];
     }
-
-    for (int i=0; i<m; ++i)
-        if (where[i] == -1)
-            return INF;
-    return 1;
+    fi(row, n - 1) {
+        if (abs(a[i][m]) > eps) return 0;
+    }
+    return row == m ? 1 : 2;
 }
-
-//binary case
-int gauss (vector < bitset<N> > a, int n, int m, bitset<N> & ans) {
-    vector<int> where (m, -1);
-    for (int col=0, row=0; col<m && row<n; ++col) {
-        for (int i=row; i<n; ++i)
-            if (a[i][col]) {
-                swap (a[i], a[row]);
-                break;
-            }
-        if (! a[row][col])
-            continue;
-        where[col] = row;
-
-        for (int i=0; i<n; ++i)
-            if (i != row && a[i][col])
-                a[i] ^= a[row];
-        ++row;
+// Solve over GF(2) with m unknowns, RHS in bit m, N > m.
+// O(n*m + n*rank*ceil(N/word_bits)) word operations.
+template<size_t N>
+int gauss(vector<bitset<N>> a, int m, bitset<N> &ans) {
+    int n = sz(a), row = 0;
+    vi where(m, -1);
+    fi(0, m - 1) {
+        int sel = row;
+        while (sel < n && !a[sel][i]) sel++;
+        if (sel == n) continue;
+        swap(a[row], a[sel]); where[i] = row;
+        fj(0, n - 1) {
+            if (j != row && a[j][i]) a[j] ^= a[row];
+        }
+        row++;
     }
-        // The rest of implementation is the same as above
+    ans.reset();
+    fi(0, m - 1) {
+        if (where[i] != -1) ans[i] = a[where[i]][m];
+    }
+    fi(row, n - 1) {
+        if (a[i][m]) return 0;
+    }
+    return row == m ? 1 : 2;
 }

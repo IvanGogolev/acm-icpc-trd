@@ -1,9 +1,12 @@
-double a = 0, b = 1;
-const int n = 100000000;
-double s = 0;
-double h = (b - a) / n;
-fi(0, n) {
-	double x = a + h * i;
-	s += fun(x) * ((i==0 || i==n) ? 1 : ((i&1)==0) ? 2 :4);
+// Title: Composite Simpson rule
+// Task: Estimate the signed area under y=f(x) on [a,b] when you can evaluate f but have no convenient antiderivative. Choose a positive even n. The rule fits a parabola across each pair of equal subintervals. For smooth f, doubling n reduces the leading error by a factor of 16.
+// Time: O(n) evaluations
+
+template<class F>
+ld simpson(ld a, ld b, int n, F fun) {
+    ass(n > 0 && n % 2 == 0);
+    ld h = (b - a) / n;
+    ld sum = fun(a) + fun(b);
+    fi(1, n - 1) sum += (i % 2 ? 4 : 2) * fun(a + h * i);
+    return sum * h / 3;
 }
-s *= h / 3;

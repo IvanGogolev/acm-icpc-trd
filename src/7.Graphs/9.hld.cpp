@@ -1,138 +1,62 @@
-struct SegmentTree{
-	ll n;
-	vll st;
-	void init(ll _n) {
-		n = _n;
-		st = vll(4*n);
-	}
-	void build(int tl, int tr, int x) {
-		if(tl == tr) {
-			st[x] = 0;
-			return;
-		}
-		int th = (tl+tr)>>1;
-		build(tl,th,2*x);
-		build(th+1,tr,2*x+1);
-		st[x]=st[2*x]+st[2*x+1];
-	}
-	void set(int c, int val) {
-		set(c,val,1,n,1);
-	}
-	void set(int c, int val, int tl, int tr, int x) {
-		if(c < tl || c > tr) return;
-		if(tl == c && tl == tr) {
-			st[x] = val;
-			return;
-		}
-		int th = (tl+tr)>>1;
-		set(c,val,tl,th,2*x);
-		set(c,val,th+1,tr,2*x+1);
-		st[x] = st[2*x]+st[2*x+1];
-	}
-	ll get(int L, int R) {
-		if(L > R) return 0;
-		return get(L,R,1,n,1);
-	}
-	ll get(int L, int R, int tl, int tr, int x) {
-		if(L > tr || R < tl) return 0;
-		if(L <= tl && tr <= R) {
-			return st[x];
-		}
-		int th = (tl+tr)>>1;
-		return get(L,R,tl,th,2*x) + get(L,R,th+1,tr,2*x+1);
-	}
+// Title: Heavy-light decomposition
+// Task: Maintain weights on the vertices of a rooted tree, initially all zero. Assign a new weight to one vertex or sum every vertex on the path from a to b, including both ends. The same structure finds their lowest common ancestor, the deepest vertex on both paths to the root.
+// Time: O(n) build, O(log n) update/LCA, O(log^2 n) path sum
+
+struct HLD {
+    vvi e;
+    vi par, depth, size, heavy, head, pos;
+    vll tree;
+    int n, timer = 0;
+    HLD(vvi graph, int root) : e(move(graph)), par(sz(e), -1), depth(sz(e)),
+        size(sz(e)), heavy(sz(e), -1), head(sz(e)), pos(sz(e)),
+        tree(2 * sz(e)), n(sz(e)) {
+        sizes(root); build(root, root);
+    }
+    void sizes(int v) {
+        size[v] = 1;
+        fy(e[v]) {
+            if (y != par[v]) {
+                par[y] = v; depth[y] = depth[v] + 1; sizes(y);
+                size[v] += size[y];
+                if (heavy[v] == -1 || size[y] > size[heavy[v]]) heavy[v] = y;
+            }
+        }
+    }
+    void build(int v, int h) {
+        head[v] = h; pos[v] = timer++;
+        if (heavy[v] != -1) build(heavy[v], h);
+        fy(e[v]) {
+            if (y != par[v] && y != heavy[v]) build(y, y);
+        }
+    }
+    void change(int v, ll val) {
+        int i = pos[v] + n;
+        tree[i] = val;
+        while (i > 1) {
+            i /= 2; tree[i] = tree[2*i] + tree[2*i+1];
+        }
+    }
+    ll sum(int l, int r) { // inclusive
+        ll res = 0;
+        for (l += n, r += n + 1; l < r; l /= 2, r /= 2) {
+            if (l & 1) res += tree[l++];
+            if (r & 1) res += tree[--r];
+        }
+        return res;
+    }
+    int lca(int a, int b) {
+        while (head[a] != head[b]) {
+            if (depth[head[a]] < depth[head[b]]) swap(a, b);
+            a = par[head[a]];
+        }
+        return depth[a] < depth[b] ? a : b;
+    }
+    ll get(int a, int b) {
+        ll res = 0;
+        while (head[a] != head[b]) {
+            if (depth[head[a]] < depth[head[b]]) swap(a, b);
+            res += sum(pos[head[a]], pos[a]); a = par[head[a]];
+        }
+        return res + sum(min(pos[a], pos[b]), max(pos[a], pos[b]));
+    }
 };
-struct HLD{
-	SegmentTree st;
-	ll n;
-	ll nxt;
-};
-vector<HLD>hld;
-vll num_in_comp;
-vll comp;
-
-
-bool predok(ll x, ll y) {
-	return tin[x] <= tin[y] && tin[y] <= tout[x];
-}
- 
-ll lca(ll x, ll y) {
-	if(predok(x, y)) return x;
-	if(predok(y, x)) return y;
-	fdi(LOG, 0) {
-		ll x2 = bp[i][x];
-		if(x2 == -1) continue;
-		if(predok(x2, y)) continue;
-		x = x2;
-	}
-	return bp[0][x];
-}
-void change(ll pos, ll val) {
-	ll x = comp[pos];
-	hld[x].st.set(num_in_comp[pos], val);
-}
- 
-ll get(ll a, ll b) {
-	ll res = 0;
-	while(comp[a] != comp[b]) {
-		ll x = comp[a];
-		res += hld[x].st.get(num_in_comp[a], hld[x].n);
-		a = hld[x].nxt;
-	}
-	res += hld[comp[a]].st.get(num_in_comp[a], num_in_comp[b]);
-	return res;
-}
-
-void init() {
-	hld = vector<HLD>(n+1);
-	num_in_comp = vll(n+1);
-	comp = vll(n+1);
-	ll K = 0;
-	vll d(n+1);
-	tin = vll(n+1);
-	tout = vll(n+1);
-	ll T = 0;
-	par = vll(n+1);
-	auto dfs = [&](int x, int p, auto&& dfs) -> void{
-		T++;
-		tin[x] = T;
-		d[x] = 1;
-		bool f = 1;
-		ll to;
-		par[x] = p;
-		fy(e[x]) {
-			if(y == p) continue;
-			dfs(y, x, dfs);
-			d[x] += d[y];
-			f = 0;
-			to = y;
-		}
-		tout[x] = T;
-		
-		if(f) {
-			K++;
-			comp[x] = K;
-			num_in_comp[x] = 1;
-			hld[K].nxt = p;
-			hld[K].n++;
-			return;
-		}
-		fy(e[x]) {
-			if(y == p) continue;
-			if(d[y] > d[to]) to = y;
-		}
-		comp[x] = comp[to];
-		num_in_comp[x] = num_in_comp[to]+1;
-		hld[comp[x]].nxt = p;
-		hld[comp[x]].n++;
-	};
-	dfs(1, -1, dfs);
-	fi(1, K) {
-		hld[i].st.init(hld[i].n);
-	}
-	fi(1, n) {
-		int x = comp[i];	
-		hld[x].st.set(num_in_comp[i], a[i], i);
-	}	
-	dbg("inited");
-}

@@ -1,51 +1,41 @@
-struct Edge{
-	int y;
-	int f;
-	int c;
-	Edge* rev;
-};
-int _num[MAX];
-int n, m;
-int S,T;
-int K = 0;
-int num(int x) {
-	if(_num[x] == 0) {
-		K++;
-		_num[x] = K;
-	}
-	return _num[x];
-}
-vector<vector<Edge*>>e;
-void add_edge(int x, int y, int c) {
-	Edge* v = new Edge{y, 0, c, NULL};
-	Edge* v2 = new Edge{x, 0, c, v};
-	v->rev = v2;
-	e[x].pb(v);
-	e[y].pb(v2);
-}
-vi color;
-int C = 1;
-bool dfs(int x) {
-	if(x == T) return true;
-	if(color[x]) return false;
-	color[x] = 1;
-	fy(e[x]) {
-		if(y->f + C <= y->c && dfs(y->y)) {
-			y->f += C;
-			y->rev->f -= C;
-			return true;
-		}
-	}
-	return false;
-}
+// Title: Capacity scaling
+// Task: Given integer edge capacities, find how much can be sent from source s to a different sink t. Intermediate vertices must pass on everything they receive. Start with zero flow. The function returns the maximum amount and updates the residual capacities. Set back=cap for an undirected edge.
+// Time: O((V+E) E log(U+2)), maximum capacity U
 
-while(C >= 1){
-	C = (1 << 30);
-	while(C >= 1) {
-		color = vi(n+1);
-		while(dfs(S)) {
-			color = vi(n+1);
-		}
-		C/=2;
-	}
+struct Network {
+    struct Edge { int to; ll cap; };
+    vector<Edge> edges;
+    vvi e;
+    explicit Network(int n) : e(n) {}
+    // Set back = cap for an undirected edge. Consecutive IDs are reverses.
+    void add(int a, int b, ll cap, ll back = 0) {
+        e[a].pb(sz(edges)); edges.pb({b, cap});
+        e[b].pb(sz(edges)); edges.pb({a, back});
+    }
+    void push(int id, ll f) { edges[id].cap -= f; edges[id ^ 1].cap += f; }
+};
+ll scaling_flow(Network &g, int s, int t) {
+    ll ans = 0, scale = 1, cap = 0;
+    fx(g.edges) cap = max(cap, x.cap);
+    while (scale <= cap / 2) scale *= 2;
+    vi seen(sz(g.e));
+    auto dfs = [&](int v, auto &&self) -> bool {
+        if (v == t) return true;
+        seen[v] = 1;
+        for (int id : g.e[v]) {
+            auto z = g.edges[id];
+            if (z.cap >= scale && !seen[z.to] && self(z.to, self)) {
+                g.push(id, scale); return true;
+            }
+        }
+        return false;
+    };
+    for (; scale; scale /= 2) {
+        while (true) {
+            fill(All(seen), 0);
+            if (!dfs(s, dfs)) break;
+            ans += scale;
+        }
+    }
+    return ans;
 }

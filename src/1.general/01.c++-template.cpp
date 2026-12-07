@@ -9,15 +9,9 @@
 #define fi(a, b) for (auto i = (a); i <= (b); i++)
 #define fj(a, b) for (auto j = (a); j <= (b); j++)
 #define fo(a, b) for (auto o = (a); o <= (b); o++)
-#define fq(a, b) for (auto q = (a); q <= (b); q++)
-#define fe(a, b) for (auto e = (a); e <= (b); e++)
-#define fw(a, b) for (auto w = (a); w <= (b); w++)
 #define fdi(a, b) for (auto i = (a); i >= (b); i--)
 #define fdj(a, b) for (auto j = (a); j >= (b); j--)
 #define fdo(a, b) for (auto o = (a); o >= (b); o--)
-#define fdq(a, b) for (auto q = (a); q >= (b); q--)
-#define fde(a, b) for (auto e = (a); e >= (b); e--)
-#define fdw(a, b) for (auto w = (a); w >= (b); w--)
 #define fx(A) for (auto &x : (A))
 #define fy(A) for (auto &y : (A))
 #define fz(A) for (auto &z : (A))
@@ -46,31 +40,28 @@ typedef vector<vll> vvll;
 typedef vector<vc> vvc;
 typedef pair<int, int> pii;
 typedef pair<ll, ll> pll;
-template<typename A, typename B>
-ostream& operator<<(ostream& os, pair<A, B> p) {
-    os << "(" << p.first << ", " << p.second << ")";
+template<typename A>
+ostream& operator<<(ostream& os, const vector<A> &t) {
+    fi(0, sz(t) - 1)
+        os << t[i] << " ";
     return os;
 }
-template<typename T>
-ostream& operator<<(ostream& os, const vector<T> &v) {
-    fi(0, sz(v) - 1) {
-        os << v[i] << " ";
-    }
-    return os;
-}
-template<typename T>
-ostream& operator<<(ostream& os, const set<T> &t) {
-    for (auto z : t) {
+template<typename A>
+ostream& operator<<(ostream& os, const set<A> &t) {
+    for (auto z : t)
         os << z << " ";
-    }
     return os;
 }
-template<typename T1, typename T2>
-ostream& operator<<(ostream& os, const map<T1, T2> &t) {
+template<typename A, typename B>
+ostream& operator<<(ostream& os, const map<A, B> &t) {
     os << ln;
-    for (auto z : t) {
+    for (auto z : t)
         os << "\t" << z.first << " -> " << z.second << endl;
-    }
+    return os;
+}
+template<typename A, typename B>
+ostream& operator<<(ostream& os, pair<A, B> z) {
+    os << "(" << z.first << ", " << z.second << ")";
     return os;
 }
 double START_TIME = (double)clock();
@@ -84,14 +75,12 @@ void exit() {
 }
 #ifdef LOCAL
 #define dbg(x) {cerr << __LINE__ << "\t" << #x << ": " << (x) << endl;}
-#else
-#define dbg(x) {}
-#endif
-#ifdef LOCAL
 #define ass(x) do { if (!(x)) { dbg(#x); abort(); } } while (0)
 #else
+#define dbg(x) {}
 #define ass(x) assert(x)
 #endif
+
 void solve() {
 
 }
